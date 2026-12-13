@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$TORTOISE — slow money wins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, smug, short: the tortoise already knows how this ends
+   IDEA: the page is the race: a shell clock, a two-lane track, a honeycomb of holders, a finish line
+   PICTURE: the shell-dial tortoise with the name curved over its back; later a live hare-vs-tortoise track
+   COLOUR and TYPE: sand ground, deep forest, mint for "yours/now", clay only for hares and winners; Sora + Inter
+   LAYOUT: floating dock nav, centred hero, mad-lib race, staggered words, hex board, editorial rules, tape + CA */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efe6,#0b1813);--card:light-dark(#fffdf8,#11231c);--ink:light-dark(#0e2a22,#e8f2ec);
+--mute:light-dark(#5b6d65,#9db3a8);--line:light-dark(#e0d9cb,#1f3a2f);
+--forest:#0f3328;--deep:#0b261d;--shell:#1f5c47;--mint:#4fe3a0;--clay:#f0a46a;--paper:#e8f2ec}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+html{scroll-behavior:smooth;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+h1,h2,h3,.disp{font-family:Sora,sans-serif;letter-spacing:-.025em;line-height:1.02;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,54px);font-weight:800}
+p{margin:0}
+.mute{color:var(--mute)}
+.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--mint);color:#0b2219}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+
+/* crawl progress */
+.crawl{position:fixed;top:0;left:0;right:0;height:3px;background:color-mix(in srgb,var(--shell) 25%,transparent);z-index:20}
+.crawl i{position:absolute;inset:0 auto 0 0;background:var(--mint);width:0}
+
+/* dock */
+.dock{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);opacity:0;transition:transform .4s,opacity .4s;z-index:20;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--forest) 92%,transparent);backdrop-filter:blur(12px);box-shadow:0 12px 40px -12px rgba(5,20,15,.55);color:var(--paper);max-width:calc(100vw - 24px)}
+.dock a{text-decoration:none;padding:10px 14px;border-radius:999px;font-size:15px;font-weight:500;white-space:nowrap}
+.dock a:hover{background:rgba(232,242,236,.1)}
+.dock .home{padding:4px;display:grid}
+.dock .home svg{width:40px;height:40px}
+.dock .btn{min-height:44px;padding:0 18px;font-size:15px}
+.dock .btn:hover{background:var(--mint)}
+.dock.on{transform:translate(-50%,0);opacity:1}
+@media(max-width:640px){.dock .sec{display:none}}
+
+/* hero */
+.hero{background:var(--forest);color:var(--paper);border-radius:0 0 clamp(28px,5vw,64px) clamp(28px,5vw,64px);padding:20px max(5vw,16px) clamp(36px,5vw,64px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:50%;bottom:-40%;width:110%;height:80%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(79,227,160,.14),transparent);pointer-events:none}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.wm{display:flex;align-items:center;gap:10px;font:800 20px Sora,sans-serif;text-decoration:none}
+.wm svg{width:44px;height:44px}
+.pill{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid rgba(232,242,236,.2);color:#b5c8be;display:flex;gap:8px;align-items:center}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--clay)}
+.stage{position:relative;z-index:1;max-width:760px;margin:0 auto;display:grid;justify-items:center;text-align:center}
+.stage svg{width:100%;height:auto;display:block;margin-top:clamp(4px,2vw,20px)}
+.clock{font:700 clamp(38px,6vw,64px)/1 Sora,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:-4px}
+.under{color:#9db3a8;font-size:14px;margin-top:6px}
+.feet{display:flex;justify-content:space-between;width:100%;gap:16px;margin-top:22px;text-align:left}
+.feet div:last-child{text-align:right}
+.feet small{display:block;font-size:13px;color:#9db3a8}
+.feet b{font:700 clamp(22px,3vw,30px)/1.1 Sora,sans-serif;white-space:nowrap}
+.pitch{font-size:clamp(17px,2vw,19px);max-width:46ch;margin:26px auto 22px;color:#d3e2da}
+.ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* race */
+.race h2 span{color:var(--clay)}
+.madlib{font:500 clamp(19px,2.4vw,26px)/2 Sora,sans-serif;letter-spacing:-.01em;margin-top:22px;max-width:30em}
+.madlib input{font:700 1em Sora,sans-serif;color:var(--shell);background:transparent;border:0;border-bottom:2.5px dashed var(--shell);width:6.2ch;text-align:center;padding:0 2px;border-radius:0}
+:root[data-theme=dark] .madlib input{color:var(--mint);border-color:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .madlib input{color:var(--mint);border-color:var(--mint)}}
+.madlib input.whale{color:var(--clay);border-color:var(--clay)}
+.madlib input:focus{outline:none;background:color-mix(in srgb,var(--mint) 18%,transparent)}
+.track{margin:34px calc(-1*max(5vw,16px)) 0;padding:0 max(5vw,16px);position:relative}
+.lane{position:relative;height:104px;border-top:2px dashed var(--line)}
+.lane:last-of-type{border-bottom:2px dashed var(--line)}
+.lane .runner{position:absolute;bottom:10px;left:0;width:84px;transition:left .7s cubic-bezier(.3,1.2,.5,1);transform:translateX(-50%)}
+.lane .tag{position:absolute;left:0;top:8px;font-size:14px;color:var(--mute)}.lane .tag b{color:var(--ink);font:700 14px Sora,sans-serif}
+.lane .num{position:absolute;right:0;top:8px;font:700 15px Sora,sans-serif;font-variant-numeric:tabular-nums}
+.finish{position:absolute;top:0;bottom:0;right:max(5vw,16px);width:10px;background:repeating-linear-gradient(var(--ink) 0 10px,transparent 10px 20px);opacity:.25}
+.verdict{font:800 clamp(26px,3.4vw,40px)/1.1 Sora,sans-serif;letter-spacing:-.02em;margin-top:26px}
+.fine{font-size:13px;color:var(--mute)}
+
+/* steps as words */
+.words{display:grid;gap:clamp(6px,1.5vw,14px)}
+.word{display:flex;align-items:baseline;gap:clamp(12px,2vw,28px);flex-wrap:wrap}
+.word b{font:800 clamp(64px,12vw,150px)/.9 Sora,sans-serif;letter-spacing:-.05em}
+.word span{max-width:26ch;color:var(--mute);font-size:16px}
+.word:nth-child(2){padding-left:clamp(0px,12vw,160px)}
+.word:nth-child(3){padding-left:clamp(0px,24vw,320px)}
+.word:nth-child(3) b{color:var(--shell)}
+:root[data-theme=dark] .word:nth-child(3) b{color:var(--mint)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .word:nth-child(3) b{color:var(--mint)}}
+.word.sell b{font-size:clamp(28px,4vw,44px);color:var(--clay);text-decoration:line-through;text-decoration-thickness:3px}
+.word.sell{padding-left:clamp(0px,24vw,320px)}
+
+/* hive board */
+.hive{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:28px}
+.hivefig{position:relative;aspect-ratio:1/0.95}
+.hivefig svg{position:absolute;inset:0;width:100%;height:100%}
+.hx{cursor:pointer;transform-box:fill-box;transform-origin:center}
+.hx polygon{transition:fill .12s}
+.pop{animation:pop .5s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+.hivefig{transition:aspect-ratio .4s}
+.hivetools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.hivetools input{flex:1 1 180px;font:15px ui-monospace,Menlo,monospace;padding:12px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+.hinfo{display:block;margin-top:10px;font-size:14px;color:var(--mute);min-height:1.6em}
+.hinfo b{color:var(--ink)}
+.reveal{position:fixed;inset:0;z-index:40;background:rgba(5,20,15,.62);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}
+.reveal[hidden]{display:none}
+.rv{background:var(--forest);color:var(--paper);border:2px solid var(--clay);border-radius:30px;padding:clamp(24px,4vw,40px);max-width:460px;width:100%;text-align:center;display:grid;gap:10px;justify-items:center;animation:pop .6s cubic-bezier(.3,1.4,.5,1)}
+.rv small{color:var(--clay);font:700 15px Sora,sans-serif}
+.rv code{font:700 clamp(24px,4vw,32px) ui-monospace,Menlo,monospace;color:var(--mint)}
+.rv b{font:800 clamp(40px,7vw,60px)/1 Sora,sans-serif;letter-spacing:-.03em}
+.rv p{color:#b5c8be;font-size:15px}
+.rv .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.rv .ghost{color:var(--paper)}
+.ranks{list-style:none;padding:0;margin:0;display:grid}
+.ranks li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ranks li.win{color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--clay) 28%,transparent),transparent);border-radius:10px;padding-inline:8px}
+.ranks em{font:700 14px Sora,sans-serif;font-style:normal;color:var(--mute)}
+.ranks code{font:500 15px ui-monospace,Menlo,monospace}
+.ranks small{display:block;font-size:13px;color:var(--mute)}
+.ranks b{font:700 16px Sora,sans-serif;font-variant-numeric:tabular-nums}
+.drawline{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.drawline output{font:600 15px ui-monospace,Menlo,monospace;color:var(--mute)}
+@media(max-width:820px){.hive{grid-template-columns:1fr}}
+
+/* rules */
+.rules{background:var(--deep);color:var(--paper)}
+.rules .mute{color:#9db3a8}
+.rl{margin-top:30px;border-top:1px solid rgba(232,242,236,.14)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:22px 0;border-bottom:1px solid rgba(232,242,236,.14);align-items:baseline}
+.r b{font:700 clamp(22px,2.8vw,32px)/1.1 Sora,sans-serif;letter-spacing:-.02em}
+.r b i{font-style:normal;color:var(--mint)}
+.r p{color:#b5c8be;max-width:44ch}
+@media(max-width:640px){.r{grid-template-columns:1fr;gap:6px}}
+
+/* tape + token */
+.tape{overflow:hidden;background:var(--mint);color:#0b2219;padding:14px 0;transform:rotate(-1.5deg);margin:-14px -2vw 0;width:104vw}
+.tape div{display:flex;gap:40px;width:max-content;animation:roll 28s linear infinite;font:800 22px Sora,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+@keyframes roll{to{transform:translateX(-50%)}}
+.token{display:grid;justify-items:center;text-align:center;gap:16px}
+.ca{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;border:1.5px dashed var(--shell);border-radius:18px;padding:10px 10px 10px 18px;max-width:640px;width:100%}
+.ca code{flex:1;font:15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;text-align:left}
+.facts{display:flex;gap:clamp(20px,5vw,64px);flex-wrap:wrap;justify-content:center;margin-top:8px}
+.facts div{display:grid}
+.facts b{font:800 clamp(30px,4vw,44px)/1 Sora,sans-serif;letter-spacing:-.03em}
+.facts span{font-size:14px;color:var(--mute)}
+
+/* faq */
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,56px);margin-top:20px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:18px 0;font:600 17px Sora,sans-serif;display:flex;justify-content:space-between;gap:14px}
+summary::after{content:"+";color:var(--shell);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{padding-bottom:18px;color:var(--mute)}
+@media(max-width:720px){.qa{grid-template-columns:1fr}}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:14px;padding:24px max(5vw,16px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mark" viewBox="0 0 200 200"><rect x="6" y="6" width="188" height="188" rx="52" fill="#0b261d"/>
+  <g fill="#e8f2ec"><rect x="44" y="51" width="20" height="30" rx="10" transform="rotate(-50 54 66)"/><rect x="136" y="51" width="20" height="30" rx="10" transform="rotate(50 146 66)"/><rect x="44" y="135" width="20" height="30" rx="10" transform="rotate(50 54 150)"/><rect x="136" y="135" width="20" height="30" rx="10" transform="rotate(-50 146 150)"/><circle cx="100" cy="42" r="14"/><path d="M94 160 L100 174 L106 160Z"/><polygon points="100,52 145,78 145,138 100,164 55,138 55,78" stroke="#e8f2ec" stroke-width="8" stroke-linejoin="round"/></g>
+  <g fill="#2b7a5e"><polygon points="129.4,97 142,104.3 142,118.7 129.4,126 116.9,118.7 116.9,104.3"/><polygon points="114.7,71.5 127.3,78.8 127.3,93.3 114.7,100.5 102.2,93.3 102.2,78.8"/><polygon points="85.3,71.5 97.8,78.8 97.8,93.3 85.3,100.5 72.7,93.3 72.7,78.8"/><polygon points="70.6,97 83.1,104.3 83.1,118.7 70.6,126 58,118.7 58,104.3"/><polygon points="85.3,122.5 97.8,129.8 97.8,144.2 85.3,151.5 72.7,144.2 72.7,129.8"/><polygon points="114.7,122.5 127.3,129.8 127.3,144.2 114.7,151.5 102.2,144.2 102.2,129.8"/></g>
+  <polygon points="100,97 112.6,104.3 112.6,118.7 100,126 87.4,118.7 87.4,104.3" fill="#4fe3a0"/></symbol>
+<symbol id="tort" viewBox="0 0 120 64"><path d="M22 44 A30 30 0 0 1 82 44Z" fill="#1f5c47"/><path d="M30 44 A22 22 0 0 1 74 44Z" fill="#4fe3a0"/><path d="M41 44 A11 11 0 0 1 63 44Z" fill="#1f5c47"/><rect x="12" y="42" width="84" height="9" rx="4.5" fill="#0e2a22"/><rect x="24" y="47" width="11" height="15" rx="5.5" fill="#0e2a22"/><rect x="70" y="47" width="11" height="15" rx="5.5" fill="#0e2a22"/><path d="M92 45 q16 0 18 -16 q1 -9 -8 -9 q-7 0 -9 9z" fill="#0e2a22"/><circle cx="103" cy="27" r="2.4" fill="#4fe3a0"/></symbol>
+<symbol id="hare" viewBox="0 0 120 64"><ellipse cx="50" cy="44" rx="30" ry="14" fill="#f0a46a"/><circle cx="84" cy="34" r="12" fill="#f0a46a"/><ellipse cx="80" cy="12" rx="5" ry="16" transform="rotate(-18 80 12)" fill="#f0a46a"/><ellipse cx="91" cy="13" rx="5" ry="15" transform="rotate(12 91 13)" fill="#e08d50"/><circle cx="88" cy="32" r="2.4" fill="#0e2a22"/><circle cx="20" cy="40" r="7" fill="#fff4ea"/><rect x="34" y="52" width="26" height="8" rx="4" fill="#e08d50"/><rect x="62" y="50" width="10" height="12" rx="5" fill="#e08d50"/></symbol>
+</defs></svg>
+
+<div class="crawl" aria-hidden="true"><i id="crawl"></i></div>
+
+<nav class="dock" aria-label="Sections">
+  <a class="home" href="#top" aria-label="$TORTOISE home"><svg><use href="#mark"/></svg></a>
+  <a class="sec" href="#race">Race</a><a class="sec" href="#how">How</a><a class="sec" href="#board">Board</a><a class="sec" href="#rules">Rules</a>
+  <a class="btn" href="#buy">Buy</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="topline wrap">
+    <a class="wm" href="#top"><svg><use href="#mark"/></svg>$TORTOISE</a>
+    <span class="pill"><i></i>Preview · live at launch</span>
+  </div>
+  <div class="stage">
+    <svg id="dial" viewBox="-30 -20 460 262" role="img" aria-label="Slow money wins. The shell fills as today's draw gets closer."></svg>
+    <h1 class="clock" id="clock">--:--:--</h1>
+    <p class="under">until today's pot drops · 00:00 UTC</p>
+    <div class="feet">
+      <div><small>Today's pot</small><b id="pot">— SOL</b></div>
+      <div><small>Clocks running</small><b id="holders">—</b></div>
+    </div>
+    <p class="pitch">One holder takes the day's fees. Hold longer, win more. Size helps. Time wins.</p>
+    <div class="ctas"><a class="btn" href="#buy">Get in the shell</a><a class="btn ghost" href="#race">Race a whale</a></div>
+  </div>
+</header>
+
+<section class="band race" id="race"><div class="wrap">
+  <h2>The <span>hare</span> has the bag.<br>You have time.</h2>
+  <p class="madlib">I hold <input id="tok" value="2M" aria-label="Your tokens" inputmode="text"> tokens for <input id="days" value="6" aria-label="Days held" inputmode="decimal"> days. A whale holds <input class="whale" id="wh" value="50M" aria-label="Whale tokens" inputmode="text"> and bought an hour ago.</p>
+  <div class="track" aria-live="polite">
+    <span class="finish" aria-hidden="true"></span>
+    <div class="lane"><span class="tag">You · <b id="youN"></b></span><svg class="runner" id="youR" viewBox="0 0 120 64"><use href="#tort"/></svg></div>
+    <div class="lane"><span class="tag">The whale · <b id="whN"></b></span><svg class="runner" id="whR" viewBox="0 0 120 64"><use href="#hare"/></svg></div>
+  </div>
+  <p class="verdict" id="verdict"></p>
+  <p class="fine" style="margin-top:8px">Entries = hours held × √tokens. Hours cap at 14 days. Type 2M, 500K or a plain number.</p>
+</div></section>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap words">
+  <div class="word"><b>Buy.</b><span>Your clock starts when tokens land.</span></div>
+  <div class="word"><b>Hold.</b><span>Entries stack every hour, up to 14 days.</span></div>
+  <div class="word"><b>Win.</b><span>One wallet takes the day's fees. Every day.</span></div>
+  <div class="word sell"><b>Sell.</b><span>Clock goes back to zero. That's the game.</span></div>
+</div></section>
+
+<section class="band" id="board" style="padding-top:0"><div class="wrap">
+  <h2>The shell.</h2>
+  <p class="mute" style="margin-top:10px;max-width:56ch">Every hex is a holder. Brighter means more entries. When the clock hits zero, one lights up. Example data until launch.</p>
+  <div class="hive">
+    <div>
+      <div class="hivefig"><svg id="hive" role="img" aria-label="Honeycomb of holders by entries"></svg></div>
+      <output class="hinfo" id="hinfo">Tap any hex to see the wallet.</output>
+    </div>
+    <div>
+      <ol class="ranks" id="ranks"></ol>
+      <div class="hivetools"><button class="btn" id="expand" type="button"></button><button class="btn ghost" id="spin" type="button">Preview the draw</button></div>
+      <div class="hivetools"><input id="find" placeholder="Find your wallet…" autocomplete="off" spellcheck="false" aria-label="Find your wallet"></div>
+    </div>
+  </div>
+</div></section>
+
+<div class="reveal" id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rvT"><div class="rv">
+  <small id="rvT">Today's winner</small><code id="rvW"></code><b id="rvPot"></b><p id="rvOdds"></p>
+  <a id="rvTx" href="#" target="_blank" rel="noopener" hidden style="color:#4fe3a0;font-size:14px">View payout on Solscan ↗</a>
+  <div class="row"><a class="btn" href="#board" id="rvGo">See it on the shell</a><button class="btn ghost" type="button" id="rvX">Close</button></div>
+</div></div>
+
+<section class="band rules" id="rules"><div class="wrap">
+  <h2>No hares allowed.</h2>
+  <p class="mute" style="margin-top:12px">Fair isn't a promise. It's the setup.</p>
+  <div class="rl">
+    <div class="r"><b>Insiders <i>sit out.</i></b><p>Dev, team, LP and exchange wallets never enter the draw.</p></div>
+    <div class="r"><b>Snipers <i>start late.</i></b><p>No clock starts until 45 seconds after launch. Sniping in the first block earns nothing.</p></div>
+    <div class="r"><b>Whales <i>get rooted.</i></b><p>Size is square‑rooted. 100× the bag is only 10× the weight.</p></div>
+    <div class="r"><b>Payouts <i>go public.</i></b><p>Winner, amount and transaction posted after every draw.</p></div>
+    <div class="r"><b>Free <i>to enter.</i></b><p>Reply to the daily pinned post on X for one entry. No bag needed.</p></div>
+  </div>
+</div></section>
+
+<div class="tape" aria-hidden="true"><div id="tape"></div></div>
+
+<section class="band token" id="buy">
+  <h2>Get in the shell.</h2>
+  <p class="mute">On Solana. Buy, hold, let the clock work.</p>
+  <div class="ca"><code id="ca">Contract: coming soon</code><button class="btn" id="copy" type="button">Copy</button></div>
+  <div class="facts"><div><b>24h</b><span>Fresh pot</span></div><div><b>1</b><span>Winner a day</span></div><div><b>14d</b><span>Max clock</span></div></div>
+  <p class="fine">Only trust the contract shown here and on our official X.</p>
+</section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Quick ones.</h2>
+  <div class="qa">
+    <div>
+      <details><summary>Where's the pot from?</summary><p>Trading fees from the last 24 hours. Busy day, big pot. Quiet day, small pot.</p></details>
+      <details><summary>Why cap at 14 days?</summary><p>So new holders can catch up. Two weeks of patience puts anyone at full strength.</p></details>
+      <details><summary>Can a whale still win?</summary><p>Sure. Size counts, just square‑rooted. Time counts more.</p></details>
+    </div>
+    <div>
+      <details><summary>What if I sell a little?</summary><p>Your clock resets to zero. Patience can't be faked.</p></details>
+      <details><summary>How's the winner picked?</summary><p>At random, weighted by entries. Every draw and payout is posted publicly.</p></details>
+      <details><summary>Financial advice?</summary><p>No. A memecoin with a daily giveaway. Prizes depend on volume and aren't guaranteed. Only use money you can afford to lose.</p></details>
+    </div>
+  </div>
+</div></section>
+
+<footer><span>$TORTOISE · slow money wins</span><span>Not financial advice.</span></footer>
+
+<script>
+/* ================== SETUP: fill in these two lines ==================
+   API_URL: your bot's Railway URL (no slash at the end). Empty = preview mode with sample data.
+   CA:      the token's contract address. Empty = "coming soon".                              */
+const CONFIG = {
+  API_URL: "",
+  CA: "",
+};
+/* ==================================================================== */
+{
+const $=s=>document.querySelector(s);
+const API=CONFIG.API_URL.trim().replace(/\/+$/,""), LIVE=!!API;
+const CAP=336, ent=(h,t)=>Math.min(h,CAP)*Math.sqrt(Math.max(t,0));
+const fmt=n=>n>=1e6?+(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?+(n/1e3).toFixed(n>=1e4?0:1)+"K":String(Math.round(n));
+const parse=v=>{const m=String(v).trim().toUpperCase().replace(/,/g,"").match(/^([\d.]+)\s*([KMB]?)$/);if(!m)return NaN;return +m[1]*({K:1e3,M:1e6,B:1e9}[m[2]]||1)};
+
+/* hero dial */
+const SEG=12,cx=200,cy=180,R=150,r=104,dial=$("#dial");
+const P=(a,rr)=>[cx+rr*Math.cos(a*Math.PI/180),cy+rr*Math.sin(a*Math.PI/180)].map(n=>n.toFixed(1));
+let g="";
+for(let i=0;i<SEG;i++){const a0=180+i*15+1.3,a1=180+(i+1)*15-1.3,o0=P(a0,R),o1=P(a1,R),i0=P(a1,r),i1=P(a0,r);
+ g+=`<path class="sg" d="M${o0} A${R} ${R} 0 0 1 ${o1} L${i0} A${r} ${r} 0 0 0 ${i1}Z" fill="#1f5c47"/>`;}
+dial.innerHTML=`<defs><path id="arcT" d="M${cx-174} ${cy} A174 174 0 0 1 ${cx+174} ${cy}"/></defs>
+<text font-family="Sora,sans-serif" font-weight="800" font-size="30" letter-spacing="6" fill="#e8f2ec"><textPath href="#arcT" startOffset="50%" text-anchor="middle">SLOW MONEY WINS</textPath></text>
+${g}<path d="M${cx-90} ${cy} A90 90 0 0 1 ${cx+90} ${cy}Z" fill="#0b261d"/>
+<line id="hand" x1="${cx}" y1="${cy}" x2="${cx-72}" y2="${cy}" stroke="#4fe3a0" stroke-width="7" stroke-linecap="round" style="transform-origin:${cx}px ${cy}px;transition:transform .6s"/>
+<circle cx="${cx}" cy="${cy}" r="10" fill="#4fe3a0"/>
+<rect x="${cx-176}" y="${cy-2}" width="352" height="22" rx="11" fill="#e8f2ec"/>
+<rect x="${cx-140}" y="${cy+12}" width="28" height="46" rx="14" fill="#e8f2ec"/><rect x="${cx+106}" y="${cy+12}" width="28" height="46" rx="14" fill="#e8f2ec"/>
+<path d="M${cx+168} ${cy+4} q40 -2 44 -46 q2 -22 -20 -22 q-18 0 -22 24z" fill="#e8f2ec"/><circle cx="${cx+196}" cy="${cy-48}" r="5" fill="#0f3328"/>`;
+const sgs=[...dial.querySelectorAll(".sg")],hand=$("#hand");
+let prevLeft=null;
+function tick(){const now=new Date(),nx=new Date(now);nx.setUTCHours(24,0,0,0);const left=nx-now,f=1-left/864e5;
+ if(prevLeft!==null&&left>prevLeft+1000&&typeof runDraw==="function")runDraw();prevLeft=left;
+ $("#clock").textContent=[left/36e5,left/6e4%60,left/1e3%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
+ const lit=Math.floor(f*SEG);sgs.forEach((p,i)=>p.setAttribute("fill",i<lit?"#4fe3a0":i===lit?"#39a576":"#1f5c47"));
+ hand.style.transform=`rotate(${f*180}deg)`;}
+tick();setInterval(tick,1000);
+if(!LIVE){$("#pot").textContent="14.2 SOL";$("#holders").textContent="1,284";}
+
+/* race */
+function race(){
+ const t=parse($("#tok").value),d=parseFloat($("#days").value),w=parse($("#wh").value);
+ const ok=[t,d,w].every(n=>isFinite(n)&&n>=0);
+ if(!ok){$("#verdict").textContent="Try numbers like 2M, 500K or 6.";return}
+ const you=ent(d*24,t),wh=ent(1,w),mx=Math.max(you,wh,1),track=$(".lane").clientWidth;
+ const pos=v=>Math.max(48,Math.min(track-70,48+(v/mx)*(track-140)));
+ $("#youR").style.left=pos(you)+"px";$("#whR").style.left=pos(wh)+"px";
+ $("#youN").textContent=fmt(you)+" entries";$("#whN").textContent=fmt(wh)+" entries";
+ const k=you/Math.max(wh,1),needH=wh/Math.max(Math.sqrt(t),1);
+ $("#verdict").textContent=t===0?"No bag, no clock.":d===0?"Clock hasn't started. Give it a day.":
+  k>=1.05?`You lap the whale ${k>=10?Math.round(k):k.toFixed(1)}×.`:k>=.95?"Neck and neck. Hold on.":
+  needH>CAP?"Hare wins this one. Grow the bag a little.":`Hare's ahead. ${Math.max(1,Math.ceil(needH/24-d))} more day${Math.ceil(needH/24-d)>1?"s":""} and you pass.`;
+}
+["#tok","#days","#wh"].forEach(s=>$(s).addEventListener("input",race));
+new ResizeObserver(race).observe($(".track"));
+
+/* hive: live holders from the bot when CONFIG.API_URL is set, sample holders otherwise */
+const short=w=>w.length>12?w.slice(0,4)+"…"+w.slice(-4):w;
+const B58="23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const part=()=>Array.from({length:4},()=>B58[Math.floor(rnd()*B58.length)]).join("");
+let order=[],tot=1,mxE=1;const SMALL=19;
+function setHolders(list){
+ const keepW=win&&win.full,keepF=focus&&focus.full;
+ order=list.slice().sort((a,b)=>b.e-a.e);order.forEach((h,i)=>h.rank=i+1);
+ tot=order.reduce((s,x)=>s+x.e,0)||1;mxE=order[0]?order[0].e||1:1;
+ win=keepW?order.find(h=>h.full===keepW)||win:null;focus=keepF?order.find(h=>h.full===keepF)||null:null;
+}
+const mix=f=>"rgb("+[[31,79],[92,227],[71,160]].map(([a,b])=>Math.round(a+(b-a)*f)).join(",")+")";
+const hexp=(x,y,rr)=>Array.from({length:6},(_,k)=>{const a=(60*k-90)*Math.PI/180;return(x+rr*Math.cos(a)).toFixed(1)+","+(y+rr*Math.sin(a)).toFixed(1)}).join(" ");
+const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+function cellsFor(n){const c=[[0,0,0]];for(let k=1;c.length<n;k++){let q=-k,r=k;for(const[dq,dr]of DIRS)for(let j=0;j<k;j++){c.push([q,r,k]);q+=dq;r+=dr;}}return c.slice(0,n)}
+const hive=$("#hive");let win=null,focus=null,expanded=false,drawing=false,lastDraw=null;
+const odds=h=>{const o=h.o!=null?h.o:h.e/tot;return(o*100).toFixed(o<.001?2:1)+"%"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function drawHive(animate){
+ const n=expanded?order.length:Math.min(SMALL,order.length),s=54;
+ if(!n){hive.setAttribute("viewBox","-120 -110 240 220");hive.innerHTML=`<polygon points="${hexp(0,0,60)}" fill="none" stroke="#1f5c47" stroke-width="4" stroke-dasharray="10 8"/>`;return}
+ const cells=cellsFor(n);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ const pts=cells.map(([q,r,k])=>{const x=s*Math.sqrt(3)*(q+r/2),y=s*1.5*r;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);return[x,y,k]});
+ const pad=s*1.05;hive.setAttribute("viewBox",`${(x0-pad).toFixed(0)} ${(y0-pad).toFixed(0)} ${(x1-x0+2*pad).toFixed(0)} ${(y1-y0+2*pad).toFixed(0)}`);
+ hive.innerHTML=pts.map(([x,y,k],i)=>{const h=order[i],f=h.e/mxE,W=h===win,F=h===focus;
+  return `<g class="hx${animate?" pop":""}" data-i="${i}" style="animation-delay:${Math.min(k*60,900)}ms"><polygon points="${hexp(x,y,s*.93)}" fill="${W?"#f0a46a":mix(.12+f*.88)}"${W||F?' stroke="#0e2a22" stroke-width="6"':""}/>${n<=37?`<text x="${x.toFixed(1)}" y="${(y+7).toFixed(1)}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="20" fill="${f>.5||W?"#0b2219":"#e8f2ec"}" pointer-events="none">${h.rank}</text>`:""}<title>#${h.rank} ${esc(h.w)}</title></g>`}).join("");
+}
+function drawRanks(){
+ $("#ranks").innerHTML=order.length?order.slice(0,6).map(h=>`<li class="${h===win?"win":""}"><em>${h.rank}</em><div><code>${esc(h.w)}</code><small>${h.d} days · ${fmt(h.t)} tokens</small></div><b>${odds(h)}</b></li>`).join(""):`<li><em></em><div>No clocks running yet.<small>Buy and hold. Your hex shows up within minutes.</small></div><b></b></li>`;
+}
+function info(h){const o=$("#hinfo");o.innerHTML="";const b=document.createElement("b");b.textContent=`#${h.rank} ${h.w}`;o.append(b,` · ${h.d} days · ${fmt(h.t)} tokens · ${fmt(h.e)} entries · ${odds(h)} odds`)}
+function setExpand(){$("#expand").textContent=expanded?"Shrink the shell":`Expand the shell · ${order.length}`}
+function grow(v){expanded=v;setExpand();drawHive(true)}
+function redraw(){if(drawing)return;setExpand();drawHive();drawRanks()}
+
+if(LIVE){
+ $(".pill").innerHTML='<i style="background:#4fe3a0"></i>Live · draws at 00:00 UTC';
+ $("#board .mute").textContent="Every hex is a holder. Brighter means more entries. When the clock hits zero, one lights up.";
+ $("#spin").textContent="Replay last draw";
+}else{
+ setHolders(Array.from({length:127},()=>{const d=+Math.min(14,rnd()**.7*14).toFixed(1),t=Math.round(10**(4+rnd()*3.5)),w=part()+"…"+part();return{full:w,w,d,t,e:ent(d*24,t)}}));
+}
+if(CONFIG.CA.trim()){$("#ca").textContent=CONFIG.CA.trim()}
+setExpand();drawHive(true);drawRanks();
+$("#expand").addEventListener("click",()=>grow(!expanded));
+hive.addEventListener("click",e=>{const g=e.target.closest(".hx");if(!g||drawing)return;focus=order[+g.dataset.i];drawHive();info(focus)});
+$("#find").addEventListener("input",e=>{const q=e.target.value.trim().replace(/[….]/g,"");if(q.length<2)return;
+ const ql=q.toLowerCase(),h=order.find(x=>x.full.toLowerCase().includes(ql)||x.w.replace("…","").toLowerCase().includes(ql));
+ if(!h){$("#hinfo").textContent="Not on the shell yet. Buy, hold, and you'll show up.";return}
+ focus=h;if(h.rank>SMALL&&!expanded)grow(true);else drawHive();info(h)});
+
+async function getJSON(p){const r=await fetch(API+p,{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
+async function load(){
+ try{
+  const s=await getJSON("/api/state");
+  setHolders((s.holders||[]).map(h=>({full:h.wallet,w:short(h.wallet),d:h.days,t:h.tokens,e:h.entries,o:h.odds})));
+  $("#pot").textContent=(+s.potSol||0).toFixed(2)+" SOL";$("#holders").textContent=(s.holderCount||0).toLocaleString();
+  lastDraw=s.lastDraw;redraw();
+ }catch(e){console.warn("TORTOISE API unreachable",e)}
+}
+if(LIVE){load();setInterval(load,30000)}
+
+function reveal(h,d){
+ $("#rvT").textContent=d&&d.status==="dryrun"?"Test draw · no SOL sent":"Today's winner";
+ $("#rvW").textContent=h.w;
+ $("#rvPot").textContent=d&&d.sol?d.sol.toFixed(2)+" SOL":$("#pot").textContent;
+ $("#rvOdds").textContent=h.rank?`Held ${h.d} days · ${odds(h)} odds · rank #${h.rank}`:"Today's winner";
+ const tx=$("#rvTx");if(d&&d.tx){tx.href="https://solscan.io/tx/"+encodeURIComponent(d.tx);tx.hidden=false}else tx.hidden=true;
+ $("#reveal").hidden=false;$("#rvX").focus()}
+$("#rvX").addEventListener("click",()=>$("#reveal").hidden=true);
+$("#rvGo").addEventListener("click",()=>$("#reveal").hidden=true);
+$("#reveal").addEventListener("click",e=>{if(e.target.id==="reveal")$("#reveal").hidden=true});
+addEventListener("keydown",e=>{if(e.key==="Escape")$("#reveal").hidden=true});
+
+/* flicker across the shell until `result` resolves, then land on that wallet */
+function animateTo(result){
+ if(drawing||!order.length)return;drawing=true;focus=null;if(!expanded)grow(true);
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let n=0,done=null;
+ result.then(v=>done=v||{none:true},()=>done={none:true});
+ const go=()=>{
+  if(done&&n>=(reduce?1:30)){
+   drawing=false;
+   if(done.none||!done.wallet){win=null;drawHive();$("#hinfo").textContent=done.msg||"No winner this round. The pot rolls over.";return}
+   let h=order.find(x=>x.full===done.wallet);
+   if(!h){h={full:done.wallet,w:short(done.wallet),d:"–",t:0,e:0}}
+   win=h;drawHive();drawRanks();if(h.rank)info(h);setTimeout(()=>reveal(h,done.draw),500);return}
+  n++;win=order[Math.floor(Math.random()*order.length)];drawHive();setTimeout(go,done?28+n*n*.32:70)};
+ setTimeout(go,expanded?0:700);
+}
+const utcDay=()=>new Date().toISOString().slice(0,10);
+async function waitForTodaysDraw(){
+ const day=utcDay();
+ for(let i=0;i<40;i++){ /* up to ~4 minutes */
+  try{const ds=await getJSON("/api/draws");const d=ds.find(x=>x.date===day);
+   if(d&&(d.status==="paid"||d.status==="paying"||d.status==="dryrun"))return{wallet:d.winner,draw:d};
+   if(d&&d.status==="rolled")return{none:true,msg:"Pot was too small today. It rolls over to tomorrow."};
+   if(d&&d.status==="failed")return{none:true,msg:"Payout hit a snag and is being checked by hand. Update on X shortly."};}catch(e){}
+  await new Promise(r=>setTimeout(r,6000));
+ }
+ return{none:true,msg:"Draw is still processing. Refresh in a minute."};
+}
+function runDraw(){
+ if(LIVE){animateTo(waitForTodaysDraw());return}
+ let x=Math.random()*tot,pick=order[order.length-1];for(const h of order){if((x-=h.e)<=0){pick=h;break}}
+ animateTo(Promise.resolve({wallet:pick.full}));
+}
+$("#spin").addEventListener("click",()=>{
+ if(!LIVE){runDraw();return}
+ if(!lastDraw||!lastDraw.winner){$("#hinfo").textContent="First draw lands at 00:00 UTC.";return}
+ animateTo(Promise.resolve({wallet:lastDraw.winner,draw:lastDraw}));
+});
+/* tape, crawl, copy */
+$("#tape").textContent=Array(10).fill("SLOW MONEY WINS  ✦  $TORTOISE  ✦  HOLD THE SHELL  ✦").join("  ");
+addEventListener("scroll",()=>{const h=document.documentElement;$(".dock").classList.toggle("on",h.scrollTop>$(".hero").offsetHeight-200);$("#crawl").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});
+$("#copy").addEventListener("click",async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($("#ca").textContent);b.textContent="Copied"}catch(err){b.textContent="Select it"}setTimeout(()=>b.textContent="Copy",1500)});
+}
+</script>
+</body>
+</html>
